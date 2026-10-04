@@ -1,0 +1,1 @@
+[Alert Redux](https://github.com/arkane-systems/ha-alert-redux) · [README (the reference)](https://github.com/arkane-systems/ha-alert-redux#readme) · [Report a problem or ask for a feature](https://github.com/arkane-systems/ha-alert-redux/issues)
