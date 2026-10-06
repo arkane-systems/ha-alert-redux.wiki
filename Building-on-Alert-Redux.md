@@ -218,14 +218,21 @@ actions:
   - variables:
       priority: "{{ states('sensor.alert_redux_highest_unacked_priority') }}"
   - choose:
-      - conditions: "{{ trigger.id == 'cleared' }}"
+      - conditions:
+          - condition: trigger
+            id: cleared
         sequence:
           - action: signal_light.clear_signal
             target:
               entity_id: light.accent_lights_base
             data:
               signal_name: alert_redux
-      - conditions: "{{ priority not in ['none', 'unavailable', 'unknown'] }}"
+      - conditions:
+          - condition: trigger
+            id: [raised, changed]
+          - condition: state
+            entity_id: sensor.alert_redux_highest_unacked_priority
+            state: [emergency, critical, warning, notice, informational]
         sequence:
           - action: signal_light.set_signal
             target:
@@ -257,6 +264,9 @@ How it works:
   That matters for *raised*: if the priority changes during its 10-second wait (a
   Warning, then a Critical), the trigger still fires at the end, but its `to_state`
   is from the start of the wait.
+- It's **queued**, so a change arriving while a run is finishing isn't dropped. The
+  state condition skips a queued run whose alert has been acknowledged in the
+  meantime (the *cleared* run behind it takes care of the light).
 - **After a restart**, Accent & Signal Light deliberately forgets its signals. The
   summary sensor comes back from `unavailable` to the current priority, which is a
   *raised*, so the signal is set again 10 seconds after Home Assistant starts.
