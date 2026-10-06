@@ -112,6 +112,7 @@ alias: Alert signal light
 triggers:
   - trigger: state
     entity_id: sensor.alert_redux_highest_unacked_priority
+    not_to: [unavailable, unknown]
 actions:
   - choose:
       - conditions: "{{ trigger.to_state.state in ['none', 'informational'] }}"
@@ -136,6 +137,129 @@ light off.
 
 A badge on a dashboard: an entity badge on `sensor.alert_redux_active`, with a
 visibility condition that it's above 0.
+
+### With Accent & Signal Light
+
+*From a real home: this is the author's own automation, driving the accent lights
+in the living areas.*
+
+A plain light has one owner: if the signal light automation turns it red, it
+doesn't know what to put back afterwards. If the same lamp is also an accent light
+(warm white in the evenings, dim during a film), the automations fight over it.
+
+[Accent & Signal Light](https://github.com/arkane-systems/ha-accent-signal-light)
+(`signal_light`), another integration by Alert Redux's author, solves this. It wraps
+a light in three layers: a **base** layer (the light's ordinary state), **accents**
+(long-lived looks, such as *movie mode*), and **signals** (notifications). Each
+accent and signal has a name and a priority, and the highest one present controls
+the light. Clear a signal, and the light goes back to whatever is underneath: the
+film's dim glow, or off. No automation has to remember.
+
+So Alert Redux becomes **one named signal**, `alert_redux`, whose colour and
+priority follow `sensor.alert_redux_highest_unacked_priority`, and which is cleared
+when nothing is left unacknowledged.
+
+**Translating priorities.** Signal priorities are numbers. Mapping Alert Redux's
+five priorities to widely spaced values leaves room for other signals (a doorbell,
+a timer) to sit between them:
+
+| Alert Redux priority | Signal priority | Colour | Lights off: wakes them? (wake priority 8000) |
+|---|---|---|---|
+| Emergency | 10000 | red | yes |
+| Critical | 9000 | orange | yes |
+| Warning | 7000 | yellow | no |
+| Notice | 6000 | green | no |
+| Informational | 5000 | blue | no |
+
+**The signal wake priority.** Each Accent & Signal Light instance has a **signal
+wake priority** (set when it's added, or by reconfiguring it). While the base layer
+is **on**, any signal changes the light's colour. While it's **off**, only a signal
+whose priority is *greater* than the wake priority turns the light on; the others
+wait in the queue, and show as soon as someone turns the light on. With a wake
+priority of 8000, as here:
+
+- an **Emergency** or **Critical** alert lights the lamps even in an empty, dark
+  room, or at 3 a.m.;
+- a **Warning**, **Notice**, or **Informational** alert only recolours lamps that are
+  already on, so a door left open in the evening tints the room yellow, but nothing
+  lights up at night for a flat battery.
+
+Set the wake priority to 6500, say, to let Warnings wake the lights too, or 10000 for
+nothing but Emergencies. It's one setting, and the automation doesn't change.
+
+**The automation:**
+
+```yaml
+alias: Sync accent light signals with Alert Redux highest unacked alert
+description: >-
+  Mirrors sensor.alert_redux_highest_unacked_priority onto the accent lights. A new
+  alert must hold for 10 seconds before the signal is set, so briefly active alerts
+  (such as Door Open) don't flicker the lights. A change between two priorities is
+  applied at once, and so is clearing.
+mode: queued
+triggers:
+  - id: cleared
+    trigger: state
+    entity_id: sensor.alert_redux_highest_unacked_priority
+    to: none
+  - id: raised
+    trigger: state
+    entity_id: sensor.alert_redux_highest_unacked_priority
+    from: [none, unavailable, unknown]
+    not_to: [none, unavailable, unknown]
+    for:
+      seconds: 10
+  - id: changed
+    trigger: state
+    entity_id: sensor.alert_redux_highest_unacked_priority
+    not_from: [none, unavailable, unknown]
+    not_to: [none, unavailable, unknown]
+actions:
+  - variables:
+      priority: "{{ states('sensor.alert_redux_highest_unacked_priority') }}"
+  - choose:
+      - conditions: "{{ trigger.id == 'cleared' }}"
+        sequence:
+          - action: signal_light.clear_signal
+            target:
+              entity_id: light.accent_lights_base
+            data:
+              signal_name: alert_redux
+      - conditions: "{{ priority not in ['none', 'unavailable', 'unknown'] }}"
+        sequence:
+          - action: signal_light.set_signal
+            target:
+              entity_id: light.accent_lights_base
+            data:
+              signal_name: alert_redux
+              priority: >-
+                {{ {'emergency': 10000, 'critical': 9000, 'warning': 7000,
+                    'notice': 6000, 'informational': 5000}[priority] }}
+              color_name: >-
+                {{ {'emergency': 'red', 'critical': 'orange', 'warning': 'yellow',
+                    'notice': 'green', 'informational': 'blue'}[priority] }}
+              brightness_pct: 100
+              transition: 2
+```
+
+How it works:
+
+- **raised**: from nothing to an unacknowledged alert. It waits 10 seconds, so an
+  alert that's acknowledged (or ends) at once, such as a door opened and closed
+  again, never reaches the lights.
+- **changed**: from one priority to another (an escalation, or acknowledging the
+  top alert and leaving a lesser one). The colour changes at once.
+- **cleared**: everything acknowledged. The signal goes, and the lights go back to
+  the accent or base layer, or off.
+- `set_signal` with an existing name **replaces** that signal, so changing colour
+  needs no clear first.
+- The action reads the sensor's **current** state rather than `trigger.to_state`.
+  That matters for *raised*: if the priority changes during its 10-second wait (a
+  Warning, then a Critical), the trigger still fires at the end, but its `to_state`
+  is from the start of the wait.
+- **After a restart**, Accent & Signal Light deliberately forgets its signals. The
+  summary sensor comes back from `unavailable` to the current priority, which is a
+  *raised*, so the signal is set again 10 seconds after Home Assistant starts.
 
 ## Doing something when an alert fires
 
