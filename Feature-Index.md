@@ -69,6 +69,7 @@ Which recipes show each feature. For what every setting does, see the
 | Alexa and Google proxies | [Voice Control](Voice-Control#alexa-and-google-home) |
 | The card and its options | [Building on Alert Redux](Building-on-Alert-Redux#dashboards) |
 | Summary sensors | [Building on Alert Redux](Building-on-Alert-Redux#a-signal-light) |
-| Events and automations | [Building on Alert Redux](Building-on-Alert-Redux#doing-something-when-an-alert-fires) |
+| Events and automations | [Building on Alert Redux](Building-on-Alert-Redux#doing-something-when-an-alert-fires), [Reacting to Alerts](Reacting-to-Alerts) |
+| The React to Alert Redux alerts blueprint | [Reacting to Alerts](Reacting-to-Alerts#the-same-with-the-blueprint-) |
 | Export and import | [Getting Started](Getting-Started#importing-a-recipe), [Keeping Alerts in Version Control](Keeping-Alerts-in-Version-Control) |
 | Converters | [Migrating from alert and Alert2](Migrating-from-alert-and-Alert2) |

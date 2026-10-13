@@ -279,6 +279,11 @@ How it works:
 | why it ended, who acknowledged it, what fired it | an **event** trigger on its `alert_redux_*` event |
 | anything urgent, across all alerts | the summary sensors |
 
+For automations that react to many alerts, or do something a notifier group can't
+(such as an email whose subject changes when the alert clears), see
+[Reacting to Alerts](Reacting-to-Alerts), which also has a blueprint that does the
+groundwork.
+
 **Flash the lights red when there's smoke**, using the alert's state:
 
 ```yaml

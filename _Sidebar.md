@@ -20,6 +20,7 @@
 - [Taking Alerts Out of Service](Taking-Alerts-Out-of-Service)
 - [Voice Control](Voice-Control)
 - [Building on Alert Redux](Building-on-Alert-Redux)
+- [Reacting to Alerts](Reacting-to-Alerts)
 
 **Moving and maintaining**
 - [Migrating from alert and Alert2](Migrating-from-alert-and-Alert2)
