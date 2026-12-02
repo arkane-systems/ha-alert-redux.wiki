@@ -13,7 +13,10 @@ fill in that kind's form as usual, with two differences:
 
 - There's no entity to watch: each alert watches its **target**. Templates get
   `target` (the entity ID) and `target_name` (its name), and the target is each
-  alert's subject entity, so `subject_entity_name` works in messages too.
+  alert's subject entity, so `subject_entity_name` works in messages too. From
+  Alert Redux 1.4.0, so do the actions of its **buttons**, so each alert's button
+  can act on its own target (see
+  [Overdue backups, with a Back up now button](#overdue-backups-with-a-back-up-now-button)).
 - A **Targets** section chooses the targets:
 
 | Criterion | Example | Matches |
@@ -28,7 +31,8 @@ fill in that kind's form as usual, with two differences:
   An entity must match **every** criterion you set, and **any** value within each
   ("a `sensor` with device class `battery`, in the Kitchen *or* the Garage").
   Disabled entities, configuration entities, and alerts themselves are never
-  targets.
+  targets. Update entities are always targets, though (from 1.4.0): Home
+  Assistant counts the ones that can install as configuration entities.
 
 Each alert's **name** comes from the **Alert name template**; by default, the
 target's name followed by the generator's ("Front Door" + "Unlocked"). Its entity ID
@@ -97,6 +101,53 @@ generators:
 Named "Kitchen Leak Sensor Leak" and so on by default; an **Alert name template**
 of `{{ target_name }}` alone may read better if your sensors are already named
 "Kitchen Leak".
+
+### Overdue backups, with a Back up now button
+
+*Needs Alert Redux 1.4.0 or later.*
+
+For every machine with a `binary_sensor.<machine>_backup_overdue` and a
+`button.<machine>_run_backup`: an alert when its backup is overdue, whose
+**Back up now** button presses *that machine's* backup button. The button's
+action works out the button from the alert's `target`.
+
+| | |
+|---|---|
+| Kind | State, `on` |
+| Priority | Warning |
+| Alert name template | `{{ target_name }}` |
+| *Targets* → Entity ID pattern | `binary_sensor.*_backup_overdue` |
+| *Messages* → On message | `{{ target_name }}: the last backup didn't run.` |
+| *Notifications and reminders* → Notification buttons | **Back up now**: `button.press` on the template below |
+
+```yaml
+format: alert_redux
+version: 1
+alerts: []
+generators:
+  - name: Backup Overdue
+    kind: state
+    priority: warning
+    icon: mdi:backup-restore
+    name_template: "{{ target_name }}"
+    target_state: "on"
+    targets:
+      pattern: binary_sensor.*_backup_overdue
+    message: "{{ target_name }}: the last backup didn't run."
+    done_message: "{{ target_name }} is backed up."
+    buttons:
+      - label: Back up now
+        action:
+          - action: button.press
+            target:
+              entity_id: >-
+                {{ target | replace('binary_sensor.', 'button.')
+                   | replace('_backup_overdue', '_run_backup') }}
+```
+
+The same works for any pair of entities named alike: a `lock.*_door` alert whose
+button locks it (`lock.lock` on `{{ target }}` itself), or a `sensor.*_filter_life`
+alert whose button resets the matching `button.*_reset_filter`.
 
 ### Door open and left open, for every door
 

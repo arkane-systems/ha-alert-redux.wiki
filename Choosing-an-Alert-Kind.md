@@ -68,7 +68,12 @@ How to pick between them:
   can adjust from a dashboard).
 - **Template** for anything else: several entities, attributes, time, arithmetic. It
   must render clearly true or false; anything else (an error, `unknown`) counts as
-  *no data*, not *false*, so a broken template shows up instead of hiding.
+  *no data*, not *false*, so a broken template shows up instead of hiding. Write
+  it so a missing sensor shows too: `| float` without a default fails on
+  `unavailable`, where `| float(0)` reads it as 0, and `is_state()` is simply
+  false while the sensor is offline, so check `has_value()` and render `none`
+  ([the README](https://github.com/arkane-systems/ha-alert-redux#missing-data)
+  has examples).
 - **On/off** when starting and stopping are different questions. "The dishwasher
   finished" starts it; "someone opened the dishwasher" ends it. Each side can be a
   template, triggers, or both, and counts when it *becomes* true.
@@ -120,7 +125,9 @@ their alert automatically. See [Generators: One Alert per Device](Generators).
 | **Acknowledgeable** | Off for alerts that mustn't be silenced while the condition lasts ([Smoke detected](Leaks-and-Climate#smoke-detected)) or that are status, not news ([Vacation mode on](Reminders-and-Household-Events#vacation-mode-on)). |
 | **Keep until acknowledged** | For alerts that matter even if they stop before anyone sees them. See [Keeping Alerts Until Acknowledged](Keeping-Alerts-Until-Acknowledged). |
 | **Subject entity** | What the alert is about, for its messages (`subject_entity_name`). Defaults to the entity it watches. |
-| **Notifications and messages** | Who is told, how often reminded, the messages, and buttons. See [Designing Your Notifications](Designing-Your-Notifications). |
+| **Notifications and reminders** | Who is told, how often reminded, and the notification buttons. See [Designing Your Notifications](Designing-Your-Notifications). |
+| **Throttling** | A limit for alerts that flap. See [Throttling](Designing-Your-Notifications#throttling-not-too-much). |
+| **Messages** | What the notifications and the card say, and the notifications' titles. See [Messages](Designing-Your-Notifications#messages-what-they-say). |
 | **Supersession** | Which other alerts this one silences while it fires. See [Escalation and Supersession](Escalation-and-Supersession). |
 | **Area and labels** | Where the alert belongs, for filtering cards and for actions that target an area or label. |
 | **Voice assistants** | Proxies for Alexa and Google Home. See [Voice Control](Voice-Control). |

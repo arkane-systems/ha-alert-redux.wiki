@@ -94,9 +94,9 @@ Click **Add alert**, choose **State: an entity is in a given state**, and fill i
 | Entity | your garage door, e.g. `cover.garage_door` |
 | State | `open` (the entity's real state, as shown in Developer tools → States, not the translated "Open") |
 | Delay before firing | 10 minutes |
-| *Notifications and messages* → On message | `The garage door has been open for 10 minutes.` |
-| *Notifications and messages* → Done message | `The garage door is closed.` |
-| *Notifications and messages* → Notification buttons | **Label** `Close door`, **Action** `cover.close_cover` on `cover.garage_door` |
+| *Messages* → On message | `The garage door has been open for 10 minutes.` |
+| *Messages* → Done message | `The garage door is closed.` |
+| *Notifications and reminders* → Notification buttons | **Label** `Close door`, **Action** `cover.close_cover` on `cover.garage_door` |
 
 Leave the rest as it is, and submit. You now have `alert_redux.garage_door_left_open`.
 
@@ -129,8 +129,10 @@ Each recipe in this wiki has:
 - **The problem**, and **why this kind**: the reasoning, which is the part to
   borrow when your situation is a little different.
 - **In the UI**: the fields to fill in, in a table like the one above. Fields not
-  mentioned stay as they are. Fields in a section (*Notifications and messages*,
-  *Supersession*, and so on) are marked with it.
+  mentioned stay as they are. Fields in a section (*Notifications and reminders*,
+  *Messages*, *Supersession*, and so on) are marked with it. (Before Alert Redux
+  1.4.0, *Notifications and reminders*, *Throttling*, and *Messages* were one
+  section, *Notifications and messages*.)
 - **To import**: the same alert as an import file.
 - **What you'll see**, and **variations**.
 

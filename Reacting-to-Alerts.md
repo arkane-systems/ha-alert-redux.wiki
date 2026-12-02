@@ -148,14 +148,20 @@ or has cleared. In an inbox that's a column of identical subjects. It would be
 clearer to see *Temp Alert: Kitchen* when it fires and *Temp Alert Cleared:
 Kitchen* when it's fine again.
 
-(The notification title is always the alert's name for now. Separate titles for
-each message are planned in
-[#35](https://github.com/arkane-systems/ha-alert-redux/issues/35).)
+**From Alert Redux 1.4.0, the alert can do this itself**, with no automation: in the
+generator's **Messages** section, set the **On title** to
+`Temp Alert: {{ area_name(target) or target_name }}` and the **Done title** to
+`Temp Alert Cleared: {{ area_name(target) or target_name }}`. Every notification
+the alerts send then has those titles. See
+[Titles](Designing-Your-Notifications#titles).
 
-**Why an automation.** A notifier group can't change the title, but an automation
-reacting to `alert_redux_fired` and `alert_redux_ended` can send the email itself,
-with any subject. Here it uses the SMTP integration's `smtp.send_message` action,
-whose `title` is the email's subject, but any notify action works the same way.
+**Why an automation, then.** Titles go to every member of the alert's groups. An
+automation is still the way when the email should differ from the other
+notifications, go somewhere the groups don't, or only report some endings (below,
+only the resolved ones), and it's how this was done before 1.4.0. It reacts to
+`alert_redux_fired` and `alert_redux_ended` and sends the email itself, with any
+subject. Here it uses the SMTP integration's `smtp.send_message` action, whose
+`title` is the email's subject, but any notify action works the same way.
 
 **The automation:**
 

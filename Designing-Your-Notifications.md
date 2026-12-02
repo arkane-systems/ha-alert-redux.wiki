@@ -95,6 +95,31 @@ A done message that knows *why* it ended:
 {% else %}{{ subject_entity_name }} is back to normal.{% endif %}
 ```
 
+### Titles
+
+*From Alert Redux 1.4.0.*
+
+A notification's **title** (an email's subject line, the bold line on a phone) is
+the alert's name. That reads oddly on the done notification: *Back Door Open: The
+back door has been closed.* In the **Messages** section, each notification can have
+its own title, a template with the same variables as the messages:
+
+| Title | Left empty |
+|---|---|
+| **On title** | the alert's name |
+| **Reminder title** | the on title (a reminder repeats the on notification) |
+| **Done title** | the alert's name, *not* the on title, so a done notification never reads as firing |
+
+So "firing" and "cleared" titles take two fields:
+
+| Title | Template | Sent as |
+|---|---|---|
+| On title | `Temp alert: {{ subject_entity_name }}` | Temp alert: Kitchen |
+| Done title | `Cleared: {{ subject_entity_name }}` | Cleared: Kitchen |
+
+A title that fails to render falls back to the name. The card, and the throttling
+and quiet-hours summaries, still use the alert's name.
+
 ## Reminders: how often
 
 Reminders follow a **schedule**: minutes between reminders, where the last gap
@@ -157,7 +182,8 @@ that reaches the limit is marked "[Throttling starts]", the rest are held, and w
 the rate drops, one summary says what happened ("[Throttling ends] Fired 7× while
 throttled…"). The alert's state isn't affected, only its notifications.
 
-Set a default throttle in the options (none by default), or per alert. Example:
+Set a default throttle in the options (none by default), or per alert, in its
+**Throttling** section. Example:
 [Errors in the log](Devices-and-Infrastructure#errors-in-the-log), at most 3 in 60
 minutes.
 
@@ -207,6 +233,14 @@ button that *unlocks* or *opens* something should always have it.
 
 An automation can press a button too: `alert_redux.press_button` with the label.
 
+From 1.4.0, a button's action can use the alert's own variables: `name`,
+`entity_id`, `priority`, `subject_entity_id`, and `subject_entity_name`, and for a
+generated alert `target` and `target_name`. So one definition's button can act on
+whichever entity the alert is about, e.g. `lock.lock` on `{{ subject_entity_id }}`.
+What happened in the firing (`fire_data`, `duration`, …) isn't available, since the
+button may be pressed after the alert has ended. See
+[Generators](Generators#overdue-backups-with-a-back-up-now-button) for an example.
+
 The **Snooze Alert** button snoozes for the alert's **Snooze button duration**, or
 the default from the options (1 hour). (It's not the same as the phone's own
 *snooze* for a notification, which only hides the notification.)
@@ -219,6 +253,18 @@ settings), and Critical alerts' as *time-sensitive* (through a Focus). There's n
 setting for this. To pin a phone to one level whatever the priority, give its
 member **Data** `push: {interruption-level: active}`.
 
+### The alert's icon on Android
+
+From 1.4.0, a legacy action member can **Show the alert's icon**: Android then
+shows the alert's icon (its own, or its priority's) in the status bar instead of
+the Home Assistant icon. Turn it on for each Android phone's member; it's off by
+default because an iPhone takes the same setting differently, making the
+notification look like a message from a person, with the icon as their picture and
+the title as their name, and replacing an earlier notification with the same title,
+even another alert's. Only `mdi:` icons are sent. For something else, member
+**Data** can use the `icon` variable, e.g. `notification_icon: "{{ icon }}"` in
+the quiet-hours data only.
+
 ## When something fails
 
 A notifier that's missing (its integration hasn't loaded yet) or fails is
@@ -230,6 +276,8 @@ doesn't exist is raised as a Repairs issue naming its group.
 ## A checklist
 
 - Does every alert have a real **on message**, saying what's wrong?
+- Does its **done notification** read as done? A done title helps, especially by
+  email.
 - Is **Emergency** kept for real emergencies?
 - Do alerts that need action have a **button** that takes it?
 - Does anything **flap**? Add a delay before ending, or a throttle.

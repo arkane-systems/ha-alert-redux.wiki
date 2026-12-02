@@ -34,6 +34,13 @@ pip install pyyaml
    on the screen, lists what was converted, what wasn't (and why), and the notifier
    groups the file needs.
 
+   From 1.4.0, the Alert2 converter can also read a copy of Alert2's store,
+   `.storage/alert2.storage`, which has all the alerts made in Alert2's UI at once.
+   That's **best effort**: the file is Alert2's internal data, not an interface, so
+   only the layout the converter was written for is read, and keeping up with
+   changes to it isn't promised. Convert a copy, and don't skip the dry run. See
+   [the converter's notes](https://github.com/arkane-systems/ha-alert-redux/blob/master/tools/README.md#alert2s-store-alerts-made-in-its-ui).
+
 2. **Settle the notifier groups.** Alert Redux alerts send to
    [notifier groups](Designing-Your-Notifications#notifier-groups-who-is-told), not
    to notify actions. By default each old notifier becomes a group of the same name
@@ -82,7 +89,7 @@ Every `alert:` entry becomes a **State** alert:
 | `message`, `done_message` | On message, Done message |
 | `notifiers` | Notifier groups (with the group map) |
 | `skip_first` | nothing exact; with `--skip-first-as-delay`, a delay before firing of the first `repeat` |
-| `title` | notifications are titled with the alert's name |
+| `title` | On title and Done title, so every notification keeps it |
 | `data` | set it on the group's members instead |
 
 **Before:**
@@ -210,7 +217,7 @@ targets differently), but the report suggests the settings for an equivalent
 [generator](Generators), to create in the form.
 
 Not converted, and reported: `early_start`, `manual_on`, `manual_off`,
-`actions_on`, `title`, `target`, `data`, `done_notifier: false`, and notifiers given
+`actions_on`, `target`, `data`, `done_notifier: false`, and notifiers given
 as templates or entities.
 
 ## After converting: what to check by hand
@@ -222,10 +229,11 @@ worth making:
   Template alert, because that's what it was. As a **Threshold** alert (Maximum −12)
   it would get **hysteresis**, and say exactly which sensor is missing when it goes
   offline. See [Freezer too warm](Leaks-and-Climate#freezer-too-warm).
-- **Messages.** The built-in `alert`'s notifications were titled with your `title`;
-  Alert Redux titles them with the alert's name. Check that the names read well as
-  titles, and give alerts without messages real ones (the default is "{{ name }} is
-  firing.").
+- **Messages and titles.** A `title` becomes the alert's on and done titles, so
+  every notification keeps it, as before; consider giving the done title wording of
+  its own (*Cleared: …*). Alerts without a `title` are titled with their name: check
+  that the names read well as titles. Give alerts without messages real ones (the
+  default is "{{ name }} is firing.").
 - **Priorities.** Converted alerts are Warning (from `alert`), or mapped from
   Alert2's three levels. Five are available: make the important ones Critical or
   Emergency, the chores Informational. Priorities drive the card, quiet hours, and

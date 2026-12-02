@@ -49,6 +49,7 @@ Which recipes show each feature. For what every setting does, see the
 | Card only (no groups) | [Bathroom humidity](Leaks-and-Climate#bathroom-humidity-on-the-card-only), [Vacation mode on](Reminders-and-Household-Events#vacation-mode-on) |
 | Reminder schedules | [Water leak](Leaks-and-Climate#water-leak), [Window open while the heating is on](Security-and-Doors#window-open-while-the-heating-is-on), [Filter change due](Appliances-and-Chores#filter-change-due), [Designing Your Notifications](Designing-Your-Notifications#reminders-how-often) |
 | Message templates | [Alarm not armed while away](Security-and-Doors#alarm-not-armed-while-away), [Window open while the heating is on](Security-and-Doors#window-open-while-the-heating-is-on), [Designing Your Notifications](Designing-Your-Notifications#messages-what-they-say) |
+| Notification titles | [Designing Your Notifications](Designing-Your-Notifications#titles), [A different email subject when an alert clears](Reacting-to-Alerts#example-a-different-email-subject-when-an-alert-clears-) |
 | Card message | [Server room overheated](Leaks-and-Climate#server-room-overheated), [Integration in trouble](Devices-and-Infrastructure#integration-in-trouble) |
 | `latched` in messages | [Power cut](Devices-and-Infrastructure#power-cut), [Smoke detected](Leaks-and-Climate#smoke-detected) |
 | Buttons | [Garage door left open](Security-and-Doors#garage-door-left-open), [Water leak](Leaks-and-Climate#water-leak), [Craft room hotplate left on](Appliances-and-Chores#craft-room-hotplate-left-on), [Filter change due](Appliances-and-Chores#filter-change-due), [Medication not taken](Reminders-and-Household-Events#medication-not-taken) |
@@ -56,6 +57,7 @@ Which recipes show each feature. For what every setting does, see the
 | Quiet hours | [Getting Started](Getting-Started#defaults), [Designing Your Notifications](Designing-Your-Notifications#quiet-hours-when) |
 | Throttling | [Errors in the log](Devices-and-Infrastructure#errors-in-the-log), [Designing Your Notifications](Designing-Your-Notifications#throttling-not-too-much) |
 | iPhone interruption levels | [Leak not acknowledged](Leaks-and-Climate#leak-not-acknowledged), [Smoke detected](Leaks-and-Climate#smoke-detected), [Designing Your Notifications](Designing-Your-Notifications#iphone-interruption-levels) |
+| The alert's icon on Android | [Designing Your Notifications](Designing-Your-Notifications#the-alerts-icon-on-android) |
 | Images in notifications | [Doorbell while you're out](Reminders-and-Household-Events#doorbell-while-youre-out) |
 
 ## Operating and building on
